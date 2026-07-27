@@ -1,4 +1,4 @@
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useHameem } from "@/lib/hameem/store";
 import { CAMERAS, REPORTS, ZONE_BY_ID } from "@/lib/hameem/data";
@@ -17,6 +17,7 @@ export function CameraDialog() {
   return (
     <Dialog open onOpenChange={(o) => !o && openCamera(null)}>
       <DialogContent className="max-w-2xl gap-0 border-border bg-[var(--surface-2)] p-0">
+        <DialogTitle className="sr-only">{cam.name}</DialogTitle>
         <div className="border-b border-border px-6 py-4">
           <div className="label-xs">{cam.id} · {zone?.name}</div>
           <h2 className="font-display text-xl">{cam.name}</h2>
@@ -68,6 +69,7 @@ export function ReportDialog() {
   return (
     <Dialog open onOpenChange={(o) => !o && openReport(null)}>
       <DialogContent className="max-w-2xl gap-0 border-border bg-[var(--surface-2)] p-0">
+        <DialogTitle className="sr-only">{report.name}</DialogTitle>
         <div className="border-b border-border px-6 py-4">
           <div className="label-xs">{report.id} · {report.period} · {report.owner}</div>
           <h2 className="font-display text-xl">{report.name}</h2>

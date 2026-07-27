@@ -45,7 +45,7 @@ export function IncidentDialog() {
 
   return (
     <Dialog open onOpenChange={(o) => !o && selectIncident(null)}>
-      <DialogContent showCloseButton className="max-w-3xl gap-0 border-border bg-[var(--surface-2)] p-0">
+      <DialogContent className="max-w-3xl gap-0 border-border bg-[var(--surface-2)] p-0">
         <div className="flex items-start gap-3 border-b border-border px-6 py-4">
           <div className="mt-1"><SevTag severity={inc.severity} /></div>
           <div>

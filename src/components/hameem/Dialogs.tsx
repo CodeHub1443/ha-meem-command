@@ -16,7 +16,7 @@ export function CameraDialog() {
 
   return (
     <Dialog open onOpenChange={(o) => !o && openCamera(null)}>
-      <DialogContent showCloseButton className="max-w-2xl gap-0 border-border bg-[var(--surface-2)] p-0">
+      <DialogContent className="max-w-2xl gap-0 border-border bg-[var(--surface-2)] p-0">
         <div className="border-b border-border px-6 py-4">
           <div className="label-xs">{cam.id} · {zone?.name}</div>
           <h2 className="font-display text-xl">{cam.name}</h2>
@@ -67,7 +67,7 @@ export function ReportDialog() {
   if (!report) return null;
   return (
     <Dialog open onOpenChange={(o) => !o && openReport(null)}>
-      <DialogContent showCloseButton className="max-w-2xl gap-0 border-border bg-[var(--surface-2)] p-0">
+      <DialogContent className="max-w-2xl gap-0 border-border bg-[var(--surface-2)] p-0">
         <div className="border-b border-border px-6 py-4">
           <div className="label-xs">{report.id} · {report.period} · {report.owner}</div>
           <h2 className="font-display text-xl">{report.name}</h2>

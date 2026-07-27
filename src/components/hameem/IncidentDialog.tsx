@@ -47,7 +47,7 @@ export function IncidentDialog() {
     <Dialog open onOpenChange={(o) => !o && selectIncident(null)}>
       <DialogContent className="max-w-3xl gap-0 border-border bg-[var(--surface-2)] p-0">
         <DialogTitle className="sr-only">{`${inc.id} ${inc.type}`}</DialogTitle>
-        <div className="flex items-start gap-3 border-b border-border px-6 py-4">
+        <div className="flex items-start gap-3 border-b border-border py-4 pl-6 pr-12">
           <div className="mt-1"><SevTag severity={inc.severity} /></div>
           <div>
             <div className="label-xs">{inc.id} · {zone?.name}</div>

@@ -53,6 +53,8 @@ interface Ctx {
   copilotSeed: string | null;
   askCopilot: (q: string) => void;
   clearSeed: () => void;
+  copilotOpen: boolean;
+  setCopilotOpen: (v: boolean) => void;
 }
 
 const HameemCtx = createContext<Ctx | null>(null);

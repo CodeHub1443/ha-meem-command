@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Send, Sparkles } from "lucide-react";
+import { Send, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useHameem } from "@/lib/hameem/store";
 import { CAMERAS, COMPLIANCE, INCIDENTS, ZONE_BY_ID } from "@/lib/hameem/data";

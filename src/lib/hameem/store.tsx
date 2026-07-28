@@ -167,10 +167,15 @@ export function HameemProvider({ children }: { children: ReactNode }) {
       openReportId,
       openReport: setOpenReportId,
       copilotSeed,
-      askCopilot: setCopilotSeed,
+      askCopilot: (q) => {
+        setCopilotSeed(q);
+        setCopilotOpen(true);
+      },
       clearSeed: () => setCopilotSeed(null),
+      copilotOpen,
+      setCopilotOpen,
     }),
-    [incidents, selectedIncidentId, selectedZoneId, activeCameraId, heatmap, showCameras, emergency, log, alerts, openReportId, copilotSeed, pushLog, setIncidentStatus, setEmergency],
+    [incidents, selectedIncidentId, selectedZoneId, activeCameraId, heatmap, showCameras, emergency, log, alerts, openReportId, copilotSeed, copilotOpen, pushLog, setIncidentStatus, setEmergency],
   );
 
   return <HameemCtx.Provider value={value}>{children}</HameemCtx.Provider>;

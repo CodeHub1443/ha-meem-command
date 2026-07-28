@@ -72,6 +72,7 @@ export function HameemProvider({ children }: { children: ReactNode }) {
   const [emergency, setEmergencyState] = useState(false);
   const [openReportId, setOpenReportId] = useState<string | null>(null);
   const [copilotSeed, setCopilotSeed] = useState<string | null>(null);
+  const [copilotOpen, setCopilotOpen] = useState(false);
   const [log, setLog] = useState<LogEntry[]>([
     { id: "L0", time: "11:46", actor: "Security AI", message: "Escalated INC-4821 — emergency exit obstruction exceeds 15 minutes.", tone: "critical" },
     { id: "L1", time: "11:33", actor: "Security AI", message: "Spill containment protocol suggested for Chemical Storage.", tone: "warn" },

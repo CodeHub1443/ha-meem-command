@@ -272,11 +272,18 @@ export function Copilot({ variant = "rail", onClose }: { variant?: "rail" | "pag
         <span className="ml-auto flex items-center gap-1.5 font-mono text-[10px] text-[var(--ok)]">
           <span className="size-1.5 animate-pulse rounded-full bg-[var(--ok)]" /> ACTIVE
         </span>
+        {onClose ? (
+          <button onClick={onClose} className="text-muted-foreground grid size-7 place-items-center rounded-sm hover:bg-surface-3 hover:text-foreground" aria-label="Close copilot">
+            <X className="size-4" />
+          </button>
+        ) : null}
       </div>
 
       <div className="scrollbar-slim flex-1 space-y-3 overflow-y-auto px-4 py-4">
+        {!started ? <CopilotIntro onPick={send} /> : null}
         {msgs.map((m) => (
           <div key={m.id} className={cn("animate-rise", m.role === "user" && "flex justify-end")}>
+
             {m.role === "user" ? (
               <div className="max-w-[85%] rounded-md rounded-br-sm bg-surface-3 px-3 py-2 text-sm">{m.text}</div>
             ) : (

@@ -81,7 +81,7 @@ function Sidebar() {
 }
 
 function TopBar() {
-  const { alerts, markAllRead, selectIncident, emergency, setEmergency } = useHameem();
+  const { alerts, markAllRead, selectIncident, emergency, setEmergency, setCopilotOpen } = useHameem();
   const now = useNow();
   const unread = alerts.filter((a) => !a.read).length;
   const [open, setOpen] = useState(false);
@@ -96,6 +96,12 @@ function TopBar() {
         <div className="text-muted-foreground hidden font-mono text-xs lg:block">
           {now ? now.toLocaleTimeString("en-GB") : "--:--:--"} BST
         </div>
+        <button
+          onClick={() => setCopilotOpen(true)}
+          className="flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs text-primary transition-colors hover:bg-primary/20"
+        >
+          <Sparkles className="size-3.5" /> Ask Copilot
+        </button>
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <button className="relative grid size-9 place-items-center rounded-sm border border-border bg-surface-2 hover:border-primary/50">
@@ -182,7 +188,7 @@ function CopilotLayer() {
 }
 
 function Frame({ children }: { children: ReactNode }) {
-  const { emergency, setCopilotOpen } = useHameem();
+  const { emergency } = useHameem();
   return (
     <div className="flex h-screen overflow-hidden bg-background">
       <Sidebar />
@@ -208,7 +214,6 @@ function Frame({ children }: { children: ReactNode }) {
       <CameraDialog />
       <ReportDialog />
       <Toaster position="bottom-right" />
-      <span className="hidden" onClick={() => setCopilotOpen(true)} />
     </div>
   );
 }

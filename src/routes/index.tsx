@@ -14,7 +14,7 @@ export const Route = createFileRoute("/")({
       { title: "Ha-Meem OS — Security & Compliance Intelligence Center" },
       { name: "description", content: "AI-powered security and compliance command center for Ha-Meem Group garment factories: digital twin, live incidents, compliance heatmap and emergency response." },
       { property: "og:title", content: "Ha-Meem OS — Security & Compliance Intelligence Center" },
-      { property: "og:description", content: "Digital twin command center for Ha-Meem Group: AI incident detection, compliance posture and emergency response in one surface." },
+      { property: "og:description", content: "AI-powered security and compliance command center for Ha-Meem Group garment factories: digital twin, live incidents, compliance heatmap and emergency response." },
     ],
   }),
   component: () => (

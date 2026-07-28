@@ -81,18 +81,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "AI-powered security and compliance command center for Ha-Meem Group garment manufacturing.",
+          "AI-powered security and compliance command center for Ha-Meem Group garment factories: digital twin, live incidents, compliance heatmap and emergency response.",
       },
       { name: "author", content: "Ha-Meem Group" },
       { property: "og:title", content: "Ha-Meem OS — Security & Compliance Intelligence Center" },
       {
         property: "og:description",
         content:
-          "Digital twin, AI incident detection, compliance intelligence and emergency command in one enterprise surface.",
+          "AI-powered security and compliance command center for Ha-Meem Group garment factories: digital twin, live incidents, compliance heatmap and emergency response.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Ha-Meem OS — Security & Compliance Intelligence Center" },
+      { name: "twitter:description", content: "AI-powered security and compliance command center for Ha-Meem Group garment factories: digital twin, live incidents, compliance heatmap and emergency response." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/1f8eb1d1-abfc-4105-8539-42624de2c1cd/id-preview-11bc0753--730ac274-3e81-4bc0-b5b8-097c2ac02d03.lovable.app-1785149897146.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/1f8eb1d1-abfc-4105-8539-42624de2c1cd/id-preview-11bc0753--730ac274-3e81-4bc0-b5b8-097c2ac02d03.lovable.app-1785149897146.png" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },

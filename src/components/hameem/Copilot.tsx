@@ -146,7 +146,7 @@ function CopilotIntro({ onPick }: { onPick: (q: string) => void }) {
             <circle cx="50" cy="50" r="46" fill="none" stroke="var(--border)" />
             <circle cx="50" cy="50" r="30" fill="none" stroke="var(--border)" />
             <circle cx="50" cy="50" r="14" fill="none" stroke="var(--border)" />
-            <g style={{ transformOrigin: "50px 50px", animation: "spin 3.6s linear infinite" }}>
+            <g style={{ transformOrigin: "50px 50px", animation: "hm-radar 3.6s linear infinite" }}>
               <path d="M50 50 L96 50 A46 46 0 0 0 73 10 Z" fill="var(--primary)" opacity="0.22" />
               <line x1="50" y1="50" x2="96" y2="50" stroke="var(--primary)" strokeWidth="1" />
             </g>
@@ -171,7 +171,7 @@ function CopilotIntro({ onPick }: { onPick: (q: string) => void }) {
               strokeLinecap="round"
               strokeDasharray="251"
               strokeDashoffset="53"
-              style={{ animation: "dashIn 1.4s ease-out both" }}
+              style={{ animation: "hm-dash 1.4s ease-out both" }}
             />
           </svg>
           <div className="-mt-16 text-center font-display text-xl">79</div>

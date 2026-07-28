@@ -332,6 +332,8 @@ export function Copilot({ variant = "rail", onClose }: { variant?: "rail" | "pag
           className="flex items-center gap-2"
         >
           <input
+            ref={inputRef}
+            autoFocus
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask Security AI…"

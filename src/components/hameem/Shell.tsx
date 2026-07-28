@@ -81,7 +81,7 @@ function Sidebar() {
 }
 
 function TopBar() {
-  const { alerts, markAllRead, selectIncident, emergency, setEmergency } = useHameem();
+  const { alerts, markAllRead, selectIncident, emergency, setEmergency, setCopilotOpen } = useHameem();
   const now = useNow();
   const unread = alerts.filter((a) => !a.read).length;
   const [open, setOpen] = useState(false);
@@ -96,6 +96,12 @@ function TopBar() {
         <div className="text-muted-foreground hidden font-mono text-xs lg:block">
           {now ? now.toLocaleTimeString("en-GB") : "--:--:--"} BST
         </div>
+        <button
+          onClick={() => setCopilotOpen(true)}
+          className="flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs text-primary transition-colors hover:bg-primary/20"
+        >
+          <Sparkles className="size-3.5" /> Ask Copilot
+        </button>
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <button className="relative grid size-9 place-items-center rounded-sm border border-border bg-surface-2 hover:border-primary/50">
@@ -149,6 +155,38 @@ function TopBar() {
   );
 }
 
+function CopilotLayer() {
+  const { copilotOpen, setCopilotOpen } = useHameem();
+  return (
+    <>
+      {copilotOpen ? (
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <button
+            aria-label="Close copilot"
+            onClick={() => setCopilotOpen(false)}
+            className="absolute inset-0 bg-background/50 backdrop-blur-md"
+          />
+          <aside className="animate-slide-in relative flex h-full w-full max-w-[420px] flex-col border-l border-border bg-sidebar shadow-2xl">
+            <Copilot onClose={() => setCopilotOpen(false)} />
+          </aside>
+        </div>
+      ) : null}
+      {!copilotOpen ? (
+        <button
+          onClick={() => setCopilotOpen(true)}
+          className="fixed bottom-6 right-6 z-40 flex items-center gap-2 rounded-full border border-primary/40 bg-surface-2/90 px-4 py-3 text-sm shadow-xl backdrop-blur transition-colors hover:border-primary hover:bg-surface-3"
+        >
+          <span className="relative grid size-6 place-items-center">
+            <span className="absolute inset-0 rounded-full bg-primary/30 animate-ping" />
+            <Sparkles className="relative size-4 text-primary" />
+          </span>
+          AI Copilot
+        </button>
+      ) : null}
+    </>
+  );
+}
+
 function Frame({ children }: { children: ReactNode }) {
   const { emergency } = useHameem();
   return (
@@ -171,9 +209,7 @@ function Frame({ children }: { children: ReactNode }) {
         ) : null}
         <div className="scrollbar-slim min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
       </div>
-      <aside className="hidden w-[350px] shrink-0 border-l border-border bg-sidebar xl:block">
-        <Copilot />
-      </aside>
+      <CopilotLayer />
       <IncidentDialog />
       <CameraDialog />
       <ReportDialog />
@@ -181,6 +217,7 @@ function Frame({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
 
 export function Shell({ children }: { children: ReactNode }) {
   return (

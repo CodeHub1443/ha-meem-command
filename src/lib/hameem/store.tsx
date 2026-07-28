@@ -53,6 +53,8 @@ interface Ctx {
   copilotSeed: string | null;
   askCopilot: (q: string) => void;
   clearSeed: () => void;
+  copilotOpen: boolean;
+  setCopilotOpen: (v: boolean) => void;
 }
 
 const HameemCtx = createContext<Ctx | null>(null);
@@ -70,6 +72,7 @@ export function HameemProvider({ children }: { children: ReactNode }) {
   const [emergency, setEmergencyState] = useState(false);
   const [openReportId, setOpenReportId] = useState<string | null>(null);
   const [copilotSeed, setCopilotSeed] = useState<string | null>(null);
+  const [copilotOpen, setCopilotOpen] = useState(false);
   const [log, setLog] = useState<LogEntry[]>([
     { id: "L0", time: "11:46", actor: "Security AI", message: "Escalated INC-4821 — emergency exit obstruction exceeds 15 minutes.", tone: "critical" },
     { id: "L1", time: "11:33", actor: "Security AI", message: "Spill containment protocol suggested for Chemical Storage.", tone: "warn" },
@@ -164,10 +167,15 @@ export function HameemProvider({ children }: { children: ReactNode }) {
       openReportId,
       openReport: setOpenReportId,
       copilotSeed,
-      askCopilot: setCopilotSeed,
+      askCopilot: (q) => {
+        setCopilotSeed(q);
+        setCopilotOpen(true);
+      },
       clearSeed: () => setCopilotSeed(null),
+      copilotOpen,
+      setCopilotOpen,
     }),
-    [incidents, selectedIncidentId, selectedZoneId, activeCameraId, heatmap, showCameras, emergency, log, alerts, openReportId, copilotSeed, pushLog, setIncidentStatus, setEmergency],
+    [incidents, selectedIncidentId, selectedZoneId, activeCameraId, heatmap, showCameras, emergency, log, alerts, openReportId, copilotSeed, copilotOpen, pushLog, setIncidentStatus, setEmergency],
   );
 
   return <HameemCtx.Provider value={value}>{children}</HameemCtx.Provider>;

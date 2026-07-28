@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Send, Sparkles } from "lucide-react";
+import { Send, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useHameem } from "@/lib/hameem/store";
 import { CAMERAS, COMPLIANCE, INCIDENTS, ZONE_BY_ID } from "@/lib/hameem/data";
@@ -126,7 +126,80 @@ function answer(q: string): Omit<Msg, "id" | "role"> {
   };
 }
 
-export function Copilot({ variant = "rail" }: { variant?: "rail" | "page" }) {
+const FAQ = [
+  "Which compliance categories are failing right now?",
+  "Any unauthorized access in the bonded warehouse?",
+  "Show all PPE violations on the cutting floor.",
+  "Are we buyer-audit ready this week?",
+  "Which cameras are offline?",
+  "Is Factory 3 safe right now?",
+];
+
+function CopilotIntro({ onPick }: { onPick: (q: string) => void }) {
+  return (
+    <div className="space-y-5 px-1">
+      <div className="grid grid-cols-2 gap-3">
+        {/* Animated threat radar */}
+        <div className="panel relative overflow-hidden p-3">
+          <div className="label-xs mb-2">Live sweep</div>
+          <svg viewBox="0 0 100 100" className="mx-auto h-24 w-24">
+            <circle cx="50" cy="50" r="46" fill="none" stroke="var(--border)" />
+            <circle cx="50" cy="50" r="30" fill="none" stroke="var(--border)" />
+            <circle cx="50" cy="50" r="14" fill="none" stroke="var(--border)" />
+            <g style={{ transformOrigin: "50px 50px", animation: "hm-radar 3.6s linear infinite" }}>
+              <path d="M50 50 L96 50 A46 46 0 0 0 73 10 Z" fill="var(--primary)" opacity="0.22" />
+              <line x1="50" y1="50" x2="96" y2="50" stroke="var(--primary)" strokeWidth="1" />
+            </g>
+            <circle cx="72" cy="34" r="2.4" fill="var(--critical)" className="animate-pulse" />
+            <circle cx="34" cy="66" r="2.4" fill="var(--warn, var(--primary))" className="animate-pulse" />
+          </svg>
+          <div className="text-muted-foreground mt-1 text-center font-mono text-[10px]">178 CAMS · 18 ZONES</div>
+        </div>
+
+        {/* Animated compliance ring */}
+        <div className="panel relative overflow-hidden p-3">
+          <div className="label-xs mb-2">Posture</div>
+          <svg viewBox="0 0 100 100" className="mx-auto h-24 w-24 -rotate-90">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--border)" strokeWidth="8" />
+            <circle
+              cx="50"
+              cy="50"
+              r="40"
+              fill="none"
+              stroke="var(--primary)"
+              strokeWidth="8"
+              strokeLinecap="round"
+              strokeDasharray="251"
+              strokeDashoffset="53"
+              style={{ animation: "hm-dash 1.4s ease-out both" }}
+            />
+          </svg>
+          <div className="-mt-16 text-center font-display text-xl">79</div>
+          <div className="text-muted-foreground mt-8 text-center font-mono text-[10px]">2 CRITICAL BREACHES</div>
+        </div>
+      </div>
+
+      <div>
+        <div className="label-xs mb-2">Frequently asked · Head of Security &amp; Compliance</div>
+        <div className="space-y-1.5">
+          {FAQ.map((q, idx) => (
+            <button
+              key={q}
+              onClick={() => onPick(q)}
+              style={{ animationDelay: `${idx * 60}ms` }}
+              className="animate-rise flex w-full items-center gap-2 rounded-md border border-border bg-surface px-3 py-2.5 text-left text-sm transition-colors hover:border-primary/50 hover:bg-surface-2"
+            >
+              <span className="size-1.5 shrink-0 rounded-full bg-primary" />
+              {q}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Copilot({ variant = "rail", onClose }: { variant?: "rail" | "page"; onClose?: () => void }) {
   const { selectIncident, openCamera, openReport, setIncidentStatus, copilotSeed, clearSeed, pushLog } = useHameem();
   const [msgs, setMsgs] = useState<Msg[]>([
     {
@@ -139,6 +212,8 @@ export function Copilot({ variant = "rail" }: { variant?: "rail" | "page" }) {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const started = msgs.some((m) => m.role === "user");
 
   const send = (q: string) => {
     if (!q.trim() || busy) return;
@@ -197,11 +272,18 @@ export function Copilot({ variant = "rail" }: { variant?: "rail" | "page" }) {
         <span className="ml-auto flex items-center gap-1.5 font-mono text-[10px] text-[var(--ok)]">
           <span className="size-1.5 animate-pulse rounded-full bg-[var(--ok)]" /> ACTIVE
         </span>
+        {onClose ? (
+          <button onClick={onClose} className="text-muted-foreground grid size-7 place-items-center rounded-sm hover:bg-surface-3 hover:text-foreground" aria-label="Close copilot">
+            <X className="size-4" />
+          </button>
+        ) : null}
       </div>
 
       <div className="scrollbar-slim flex-1 space-y-3 overflow-y-auto px-4 py-4">
+        {!started ? <CopilotIntro onPick={send} /> : null}
         {msgs.map((m) => (
           <div key={m.id} className={cn("animate-rise", m.role === "user" && "flex justify-end")}>
+
             {m.role === "user" ? (
               <div className="max-w-[85%] rounded-md rounded-br-sm bg-surface-3 px-3 py-2 text-sm">{m.text}</div>
             ) : (
@@ -250,6 +332,8 @@ export function Copilot({ variant = "rail" }: { variant?: "rail" | "page" }) {
           className="flex items-center gap-2"
         >
           <input
+            ref={inputRef}
+            autoFocus
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask Security AI…"

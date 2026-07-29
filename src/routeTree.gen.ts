@@ -14,6 +14,7 @@ import { Route as VehiclesRouteImport } from './routes/vehicles'
 import { Route as TwinRouteImport } from './routes/twin'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SafetyRouteImport } from './routes/safety'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as IncidentsRouteImport } from './routes/incidents'
 import { Route as EmergencyRouteImport } from './routes/emergency'
@@ -45,6 +46,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SafetyRoute = SafetyRouteImport.update({
+  id: '/safety',
+  path: '/safety',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReportsRoute = ReportsRouteImport.update({
@@ -91,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/emergency': typeof EmergencyRoute
   '/incidents': typeof IncidentsRoute
   '/reports': typeof ReportsRoute
+  '/safety': typeof SafetyRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/twin': typeof TwinRoute
@@ -105,6 +112,7 @@ export interface FileRoutesByTo {
   '/emergency': typeof EmergencyRoute
   '/incidents': typeof IncidentsRoute
   '/reports': typeof ReportsRoute
+  '/safety': typeof SafetyRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/twin': typeof TwinRoute
@@ -120,6 +128,7 @@ export interface FileRoutesById {
   '/emergency': typeof EmergencyRoute
   '/incidents': typeof IncidentsRoute
   '/reports': typeof ReportsRoute
+  '/safety': typeof SafetyRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/twin': typeof TwinRoute
@@ -136,6 +145,7 @@ export interface FileRouteTypes {
     | '/emergency'
     | '/incidents'
     | '/reports'
+    | '/safety'
     | '/settings'
     | '/sitemap.xml'
     | '/twin'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/emergency'
     | '/incidents'
     | '/reports'
+    | '/safety'
     | '/settings'
     | '/sitemap.xml'
     | '/twin'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/emergency'
     | '/incidents'
     | '/reports'
+    | '/safety'
     | '/settings'
     | '/sitemap.xml'
     | '/twin'
@@ -179,6 +191,7 @@ export interface RootRouteChildren {
   EmergencyRoute: typeof EmergencyRoute
   IncidentsRoute: typeof IncidentsRoute
   ReportsRoute: typeof ReportsRoute
+  SafetyRoute: typeof SafetyRoute
   SettingsRoute: typeof SettingsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TwinRoute: typeof TwinRoute
@@ -221,6 +234,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/safety': {
+      id: '/safety'
+      path: '/safety'
+      fullPath: '/safety'
+      preLoaderRoute: typeof SafetyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reports': {
@@ -283,6 +303,7 @@ const rootRouteChildren: RootRouteChildren = {
   EmergencyRoute: EmergencyRoute,
   IncidentsRoute: IncidentsRoute,
   ReportsRoute: ReportsRoute,
+  SafetyRoute: SafetyRoute,
   SettingsRoute: SettingsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TwinRoute: TwinRoute,

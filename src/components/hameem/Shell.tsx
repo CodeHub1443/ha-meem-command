@@ -12,6 +12,8 @@ import {
   ShieldAlert,
   Sparkles,
   Siren,
+  Truck,
+  HardHat,
   Users,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
@@ -31,6 +33,8 @@ const NAV: { to: string; label: string; icon: LucideIcon }[] = [
   { to: "/twin", label: "Digital Twin", icon: Box },
   { to: "/incidents", label: "Incidents", icon: ShieldAlert },
   { to: "/cameras", label: "Live Cameras", icon: Camera },
+  { to: "/safety", label: "Worker Safety", icon: HardHat },
+  { to: "/vehicles", label: "Vehicle Tracking", icon: Truck },
   { to: "/compliance", label: "Compliance", icon: Gauge },
   { to: "/visitors", label: "Visitors", icon: Users },
   { to: "/emergency", label: "Emergency", icon: Siren },

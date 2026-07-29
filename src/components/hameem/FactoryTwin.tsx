@@ -15,14 +15,91 @@ import { useHameem } from "@/lib/hameem/store";
 import { Button } from "@/components/ui/button";
 import { SevTag, StateTag } from "./bits";
 
-function zoneFaces(z: Zone) {
-  const top = [iso(z.x, z.y, z.z), iso(z.x + z.w, z.y, z.z), iso(z.x + z.w, z.y + z.h, z.z), iso(z.x, z.y + z.h, z.z)];
-  const right = [iso(z.x + z.w, z.y, z.z), iso(z.x + z.w, z.y + z.h, z.z), iso(z.x + z.w, z.y + z.h, 0), iso(z.x + z.w, z.y, 0)];
-  const left = [iso(z.x, z.y + z.h, z.z), iso(z.x + z.w, z.y + z.h, z.z), iso(z.x + z.w, z.y + z.h, 0), iso(z.x, z.y + z.h, 0)];
-  return { top, right, left };
+type P = readonly [number, number];
+
+/** Built footprint per structure type — factories, warehouses and offices read differently. */
+function footprint(z: Zone): P[] {
+  const { x, y, w, h } = z;
+  switch (z.shape) {
+    case "l": {
+      const cw = w * 0.42;
+      const ch = h * 0.42;
+      return [
+        [x, y],
+        [x + w, y],
+        [x + w, y + h - ch],
+        [x + w - cw, y + h - ch],
+        [x + w - cw, y + h],
+        [x, y + h],
+      ];
+    }
+    case "chamfer": {
+      const c = Math.min(w, h) * 0.34;
+      return [
+        [x + c, y],
+        [x + w, y],
+        [x + w, y + h - c],
+        [x + w - c, y + h],
+        [x, y + h],
+        [x, y + c],
+      ];
+    }
+    case "cyl": {
+      const cx = x + w / 2;
+      const cy = y + h / 2;
+      const n = 12;
+      return Array.from({ length: n }, (_, i) => {
+        const a = (i / n) * Math.PI * 2;
+        return [cx + (w / 2) * Math.cos(a), cy + (h / 2) * Math.sin(a)] as P;
+      });
+    }
+    default:
+      return [
+        [x, y],
+        [x + w, y],
+        [x + w, y + h],
+        [x, y + h],
+      ];
+  }
+}
+
+function sideFaces(z: Zone) {
+  const fp = footprint(z);
+  return fp
+    .map((a, i) => {
+      const b = fp[(i + 1) % fp.length];
+      const along = Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1]);
+      return {
+        key: i,
+        a,
+        b,
+        along,
+        depth: (a[0] + a[1] + b[0] + b[1]) / 4,
+        quad: [iso(a[0], a[1], z.z), iso(b[0], b[1], z.z), iso(b[0], b[1], 0), iso(a[0], a[1], 0)] as P[],
+      };
+    })
+    .sort((p, q) => p.depth - q.depth);
+}
+
+/** Saw-tooth industrial roof ribs for production halls. */
+function roofRibs(z: Zone) {
+  const out: { top: P[]; front: P[] }[] = [];
+  for (let i = 0.35; i < z.w - 1; i += 1.7) {
+    const x0 = z.x + i;
+    const x1 = x0 + 0.85;
+    const y0 = z.y + 0.3;
+    const y1 = z.y + z.h - 0.3;
+    const t = z.z + 0.5;
+    out.push({
+      top: [iso(x0, y0, t), iso(x1, y0, t), iso(x1, y1, t), iso(x0, y1, t)],
+      front: [iso(x0, y1, t), iso(x1, y1, t), iso(x1, y1, z.z), iso(x0, y1, z.z)],
+    });
+  }
+  return out;
 }
 
 const cameraSpot = (i: number, z: Zone) => iso(z.x + ((i * 2.3) % Math.max(z.w - 1, 1)) + 0.5, z.y + ((i * 1.7) % Math.max(z.h - 1, 1)) + 0.5, z.z + 0.6);
+
 
 export function FactoryTwin({ compact = false }: { compact?: boolean }) {
   const {
@@ -88,11 +165,14 @@ export function FactoryTwin({ compact = false }: { compact?: boolean }) {
         />
 
         {ordered.map((z) => {
-          const f = zoneFaces(z);
           const active = selectedZoneId === z.id || hover === z.id;
           const heat = complianceColor[z.compliance];
           const topFill = heatmap ? `color-mix(in oklab, ${heat} ${active ? 42 : 24}%, oklch(0.26 0.008 260))` : active ? "oklch(0.33 0.012 250)" : "url(#hm-top)";
+          const top = footprint(z).map((p) => iso(p[0], p[1], z.z));
+          const sides = sideFaces(z);
           const [lx, ly] = iso(z.x + z.w / 2, z.y + z.h / 2, z.z);
+          const ribs = z.shape === "hall" ? roofRibs(z) : [];
+          const isPad = z.shape === "pad";
           return (
             <g
               key={z.id}
@@ -102,20 +182,87 @@ export function FactoryTwin({ compact = false }: { compact?: boolean }) {
               onClick={() => selectZone(z.id)}
               style={{ transition: "opacity .2s" }}
             >
-              <polygon points={isoPath(f.left)} fill="oklch(0.155 0.006 260)" stroke="oklch(0.12 0.005 260)" />
-              <polygon points={isoPath(f.right)} fill="oklch(0.205 0.007 260)" stroke="oklch(0.13 0.005 260)" />
+              {!isPad &&
+                sides.map((s) => (
+                  <g key={s.key}>
+                    <polygon
+                      points={isoPath(s.quad)}
+                      fill={s.along ? "oklch(0.205 0.007 260)" : "oklch(0.155 0.006 260)"}
+                      stroke="oklch(0.125 0.005 260)"
+                      strokeWidth={0.8}
+                    />
+                    {/* storey banding on multi-level structures */}
+                    {Array.from({ length: Math.max(z.floors - 1, 0) }, (_, fi) => {
+                      const t = (z.z * (fi + 1)) / z.floors;
+                      const [ax, ay] = iso(s.a[0], s.a[1], t);
+                      const [bx, by] = iso(s.b[0], s.b[1], t);
+                      return (
+                        <line
+                          key={fi}
+                          x1={ax}
+                          y1={ay}
+                          x2={bx}
+                          y2={by}
+                          stroke={active ? "color-mix(in oklab, var(--signal) 45%, transparent)" : "oklch(0.30 0.01 260)"}
+                          strokeWidth={0.7}
+                          opacity={0.9}
+                        />
+                      );
+                    })}
+                  </g>
+                ))}
+
               <polygon
-                points={isoPath(f.top)}
+                points={isoPath(top)}
                 fill={topFill}
                 stroke={active ? "var(--signal)" : "oklch(0.36 0.01 260)"}
                 strokeWidth={active ? 1.8 : 1}
+                strokeDasharray={isPad ? "4 3" : undefined}
               />
+
+              {/* saw-tooth roof ribs on production halls */}
+              {ribs.map((r, ri) => (
+                <g key={ri}>
+                  <polygon points={isoPath(r.front)} fill="oklch(0.20 0.007 260)" stroke="oklch(0.14 0.005 260)" strokeWidth={0.6} />
+                  <polygon points={isoPath(r.top)} fill="oklch(0.30 0.01 255)" stroke="oklch(0.38 0.01 260)" strokeWidth={0.6} opacity={0.95} />
+                </g>
+              ))}
+
+              {/* rooftop plant on tall blocks */}
+              {z.floors > 1 && z.shape !== "hall" ? (
+                <polygon
+                  points={isoPath([
+                    iso(z.x + 0.6, z.y + 0.6, z.z + 0.5),
+                    iso(z.x + 2.2, z.y + 0.6, z.z + 0.5),
+                    iso(z.x + 2.2, z.y + 1.8, z.z + 0.5),
+                    iso(z.x + 0.6, z.y + 1.8, z.z + 0.5),
+                  ])}
+                  fill="oklch(0.28 0.01 260)"
+                  stroke="oklch(0.38 0.01 260)"
+                  strokeWidth={0.6}
+                />
+              ) : null}
+
+              {/* tank banding on cylindrical vessels */}
+              {z.shape === "cyl"
+                ? [0.35, 0.7].map((frac) => {
+                    const pts = footprint(z).map((p) => iso(p[0], p[1], z.z * frac));
+                    return <polygon key={frac} points={isoPath(pts)} fill="none" stroke="oklch(0.34 0.01 260)" strokeWidth={0.6} opacity={0.7} />;
+                  })
+                : null}
+
               <text x={lx} y={ly} textAnchor="middle" className="pointer-events-none font-mono" fontSize={10} letterSpacing={1.5} fill={active ? "var(--foreground)" : "oklch(0.72 0.01 260)"}>
                 {z.short}
               </text>
+              {z.floors > 1 ? (
+                <text x={lx} y={ly + 11} textAnchor="middle" className="pointer-events-none font-mono" fontSize={7} letterSpacing={1} fill="oklch(0.58 0.01 260)">
+                  {z.floors}F
+                </text>
+              ) : null}
             </g>
           );
         })}
+
 
         {/* camera layer */}
         {showCameras &&

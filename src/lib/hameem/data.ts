@@ -1,6 +1,8 @@
 export type Severity = "critical" | "high" | "medium" | "low";
 export type ComplianceState = "compliant" | "minor" | "action" | "critical";
 
+export type ZoneShape = "block" | "hall" | "l" | "chamfer" | "cyl" | "pad" | "corridor";
+
 export interface Zone {
   id: string;
   name: string;
@@ -15,29 +17,34 @@ export interface Zone {
   headcount: number;
   cameras: number;
   note: string;
+  /** Built form of the structure on the twin. */
+  shape: ZoneShape;
+  /** Storeys — drives floor banding on facades. */
+  floors: number;
 }
 
 /** Isometric factory footprint (grid units). */
 export const ZONES: Zone[] = [
-  { id: "gate", name: "Main Security Gate", short: "GATE", x: -13, y: -2, w: 4, h: 5, z: 1.6, compliance: "minor", score: 88, headcount: 9, cameras: 6, note: "Tailgating risk during shift change" },
-  { id: "parking", name: "Parking & Truck Yard", short: "YARD", x: -13, y: 4, w: 6, h: 6, z: 0.6, compliance: "action", score: 74, headcount: 14, cameras: 8, note: "Two trucks exceeding dwell time" },
-  { id: "visitor", name: "Visitor Entry & Screening", short: "VISIT", x: -13, y: -9, w: 4, h: 6, z: 1.8, compliance: "minor", score: 86, headcount: 6, cameras: 4, note: "1 visitor unescorted beyond lobby" },
-  { id: "bonded", name: "Bonded Warehouse", short: "BOND", x: -7, y: -9, w: 7, h: 7, z: 3.4, compliance: "compliant", score: 96, headcount: 22, cameras: 12, note: "C-TPAT seal log complete" },
-  { id: "inspection", name: "Fabric Inspection", short: "INSP", x: 1, y: -9, w: 6, h: 5, z: 2.4, compliance: "compliant", score: 94, headcount: 38, cameras: 7, note: "4-point inspection running" },
-  { id: "cutting", name: "Cutting Floor", short: "CUT", x: 8, y: -9, w: 7, h: 6, z: 2.6, compliance: "minor", score: 89, headcount: 96, cameras: 10, note: "Cut-glove compliance 92%" },
-  { id: "sewing", name: "Sewing Lines 1–24", short: "SEW", x: -7, y: -1, w: 14, h: 8, z: 3.0, compliance: "action", score: 78, headcount: 1240, cameras: 26, note: "Aisle obstruction on Line 14" },
-  { id: "washing", name: "Washing Plant", short: "WASH", x: 8, y: -2, w: 7, h: 5, z: 2.8, compliance: "minor", score: 84, headcount: 112, cameras: 9, note: "Wet floor signage missing bay 3" },
-  { id: "finishing", name: "Finishing & QC", short: "FIN", x: -7, y: 8, w: 8, h: 5, z: 2.4, compliance: "compliant", score: 95, headcount: 210, cameras: 11, note: "Metal detection logs clean" },
-  { id: "packing", name: "Packing Hall", short: "PACK", x: 2, y: 8, w: 6, h: 5, z: 2.4, compliance: "compliant", score: 93, headcount: 168, cameras: 9, note: "Carton seal audit passed" },
-  { id: "dock", name: "Loading Dock", short: "DOCK", x: 9, y: 8, w: 6, h: 5, z: 2.0, compliance: "critical", score: 61, headcount: 26, cameras: 10, note: "Emergency exit D-2 blocked by pallets" },
-  { id: "chemical", name: "Chemical Storage", short: "CHEM", x: 16, y: -2, w: 4, h: 5, z: 2.0, compliance: "critical", score: 58, headcount: 5, cameras: 6, note: "Spill detected near decant station" },
-  { id: "boiler", name: "Boiler Room", short: "BOIL", x: 16, y: 4, w: 4, h: 4, z: 2.6, compliance: "action", score: 72, headcount: 4, cameras: 5, note: "Pressure log overdue by 3 hours" },
-  { id: "generator", name: "Generator House", short: "GEN", x: 16, y: 9, w: 4, h: 4, z: 2.2, compliance: "compliant", score: 92, headcount: 3, cameras: 4, note: "Load test completed 06:10" },
-  { id: "firepump", name: "Fire Pump & Hydrant", short: "FIRE", x: 16, y: -8, w: 4, h: 5, z: 2.0, compliance: "compliant", score: 97, headcount: 2, cameras: 3, note: "Jockey pump nominal, 7.2 bar" },
-  { id: "server", name: "Server Room", short: "SRVR", x: 8, y: 4, w: 3, h: 3, z: 1.8, compliance: "minor", score: 90, headcount: 2, cameras: 4, note: "Door held open 42s at 10:41" },
-  { id: "utility", name: "Utility & ETP", short: "UTIL", x: 12, y: 4, w: 3, h: 4, z: 1.6, compliance: "compliant", score: 91, headcount: 8, cameras: 4, note: "ETP pH within limits" },
-  { id: "exitn", name: "Emergency Exit Corridor", short: "EXIT", x: -7, y: -3, w: 14, h: 1, z: 0.5, compliance: "minor", score: 87, headcount: 0, cameras: 6, note: "Corridor clear, width 2.1m" },
+  { id: "gate", name: "Main Security Gate", short: "GATE", x: -13, y: -2, w: 4, h: 5, z: 1.6, shape: "chamfer", floors: 1, compliance: "minor", score: 88, headcount: 9, cameras: 6, note: "Tailgating risk during shift change" },
+  { id: "parking", name: "Parking & Truck Yard", short: "YARD", x: -13, y: 4, w: 6, h: 6, z: 0.35, shape: "pad", floors: 1, compliance: "action", score: 74, headcount: 14, cameras: 8, note: "Two trucks exceeding dwell time" },
+  { id: "visitor", name: "Visitor Entry & Screening", short: "VISIT", x: -13, y: -9, w: 4, h: 6, z: 3.6, shape: "block", floors: 3, compliance: "minor", score: 86, headcount: 6, cameras: 4, note: "1 visitor unescorted beyond lobby" },
+  { id: "bonded", name: "Bonded Warehouse", short: "BOND", x: -7, y: -9, w: 7, h: 7, z: 3.6, shape: "l", floors: 2, compliance: "compliant", score: 96, headcount: 22, cameras: 12, note: "C-TPAT seal log complete" },
+  { id: "inspection", name: "Fabric Inspection", short: "INSP", x: 1, y: -9, w: 6, h: 5, z: 2.4, shape: "hall", floors: 1, compliance: "compliant", score: 94, headcount: 38, cameras: 7, note: "4-point inspection running" },
+  { id: "cutting", name: "Cutting Floor", short: "CUT", x: 8, y: -9, w: 7, h: 6, z: 2.6, shape: "hall", floors: 1, compliance: "minor", score: 89, headcount: 96, cameras: 10, note: "Cut-glove compliance 92%" },
+  { id: "sewing", name: "Sewing Lines 1–24", short: "SEW", x: -7, y: -1, w: 14, h: 8, z: 5.4, shape: "l", floors: 4, compliance: "action", score: 78, headcount: 1240, cameras: 26, note: "Aisle obstruction on Line 14" },
+  { id: "washing", name: "Washing Plant", short: "WASH", x: 8, y: -2, w: 7, h: 5, z: 2.8, shape: "hall", floors: 1, compliance: "minor", score: 84, headcount: 112, cameras: 9, note: "Wet floor signage missing bay 3" },
+  { id: "finishing", name: "Finishing & QC", short: "FIN", x: -7, y: 8, w: 8, h: 5, z: 4.2, shape: "block", floors: 3, compliance: "compliant", score: 95, headcount: 210, cameras: 11, note: "Metal detection logs clean" },
+  { id: "packing", name: "Packing Hall", short: "PACK", x: 2, y: 8, w: 6, h: 5, z: 2.6, shape: "hall", floors: 1, compliance: "compliant", score: 93, headcount: 168, cameras: 9, note: "Carton seal audit passed" },
+  { id: "dock", name: "Loading Dock", short: "DOCK", x: 9, y: 8, w: 6, h: 5, z: 1.8, shape: "chamfer", floors: 1, compliance: "critical", score: 61, headcount: 26, cameras: 10, note: "Emergency exit D-2 blocked by pallets" },
+  { id: "chemical", name: "Chemical Storage", short: "CHEM", x: 16, y: -2, w: 4, h: 5, z: 2.0, shape: "cyl", floors: 1, compliance: "critical", score: 58, headcount: 5, cameras: 6, note: "Spill detected near decant station" },
+  { id: "boiler", name: "Boiler Room", short: "BOIL", x: 16, y: 4, w: 4, h: 4, z: 3.0, shape: "cyl", floors: 1, compliance: "action", score: 72, headcount: 4, cameras: 5, note: "Pressure log overdue by 3 hours" },
+  { id: "generator", name: "Generator House", short: "GEN", x: 16, y: 9, w: 4, h: 4, z: 2.2, shape: "block", floors: 1, compliance: "compliant", score: 92, headcount: 3, cameras: 4, note: "Load test completed 06:10" },
+  { id: "firepump", name: "Fire Pump & Hydrant", short: "FIRE", x: 16, y: -8, w: 4, h: 5, z: 2.4, shape: "cyl", floors: 1, compliance: "compliant", score: 97, headcount: 2, cameras: 3, note: "Jockey pump nominal, 7.2 bar" },
+  { id: "server", name: "Server Room", short: "SRVR", x: 8, y: 4, w: 3, h: 3, z: 1.8, shape: "block", floors: 1, compliance: "minor", score: 90, headcount: 2, cameras: 4, note: "Door held open 42s at 10:41" },
+  { id: "utility", name: "Utility & ETP", short: "UTIL", x: 12, y: 4, w: 3, h: 4, z: 1.6, shape: "chamfer", floors: 1, compliance: "compliant", score: 91, headcount: 8, cameras: 4, note: "ETP pH within limits" },
+  { id: "exitn", name: "Emergency Exit Corridor", short: "EXIT", x: -7, y: -3, w: 14, h: 1, z: 0.5, shape: "corridor", floors: 1, compliance: "minor", score: 87, headcount: 0, cameras: 6, note: "Corridor clear, width 2.1m" },
 ];
+
 
 export const ZONE_BY_ID = Object.fromEntries(ZONES.map((z) => [z.id, z])) as Record<string, Zone>;
 
@@ -324,3 +331,73 @@ export const complianceLabel: Record<ComplianceState, string> = {
   action: "Action recommended",
   critical: "Critical non-compliance",
 };
+
+/* ── Vehicle tracking ─────────────────────────────────────────── */
+export interface Vehicle {
+  id: string;
+  plate: string;
+  type: "container" | "covered-van" | "staff-bus" | "pickup" | "visitor-car";
+  carrier: string;
+  zoneId: string;
+  status: "in-yard" | "at-dock" | "in-transit" | "cleared" | "flagged";
+  dwellMin: number;
+  seal: "verified" | "pending" | "broken" | "n/a";
+  driver: string;
+  entered: string;
+  purpose: string;
+}
+
+export const VEHICLES: Vehicle[] = [
+  { id: "VH-01", plate: "DHK-METRO-TA-1147", type: "container", carrier: "Bengal Logistics", zoneId: "parking", status: "flagged", dwellMin: 112, seal: "pending", driver: "Sabbir Alam", entered: "09:13", purpose: "Export pickup — H&M PO 88214" },
+  { id: "VH-02", plate: "DHK-METRO-TA-9082", type: "container", carrier: "Ocean Freight BD", zoneId: "dock", status: "at-dock", dwellMin: 41, seal: "verified", driver: "Nurul Hoque", entered: "10:44", purpose: "Loading Dock 2 — Inditex" },
+  { id: "VH-03", plate: "DHK-GA-3391", type: "covered-van", carrier: "Ha-Meem Internal", zoneId: "bonded", status: "in-yard", dwellMin: 22, seal: "verified", driver: "Rafiqul Islam", entered: "11:14", purpose: "Bonded fabric transfer" },
+  { id: "VH-04", plate: "DHK-SHA-7712", type: "staff-bus", carrier: "Ha-Meem Transport", zoneId: "parking", status: "in-yard", dwellMin: 8, seal: "n/a", driver: "Jamal Uddin", entered: "11:28", purpose: "B-shift staff drop" },
+  { id: "VH-05", plate: "DHK-METRO-CHA-2204", type: "pickup", carrier: "SGS Bangladesh", zoneId: "gate", status: "cleared", dwellMin: 3, seal: "n/a", driver: "Nadia Haque", entered: "10:10", purpose: "Chemical audit team" },
+  { id: "VH-06", plate: "DHK-METRO-TA-6650", type: "container", carrier: "Trans-Asia Lines", zoneId: "dock", status: "at-dock", dwellMin: 67, seal: "verified", driver: "Shafiq Mia", entered: "10:19", purpose: "Loading Dock 4 — GAP" },
+  { id: "VH-07", plate: "DHK-KHA-1188", type: "visitor-car", carrier: "Uniqlo Sourcing", zoneId: "visitor", status: "in-yard", dwellMin: 149, seal: "n/a", driver: "Kenji Sato", entered: "09:02", purpose: "Buyer walkthrough" },
+  { id: "VH-08", plate: "DHK-METRO-TA-4471", type: "container", carrier: "Bengal Logistics", zoneId: "gate", status: "in-transit", dwellMin: 0, seal: "broken", driver: "Anwar Hossain", entered: "11:41", purpose: "Inbound trims — seal anomaly at ANPR lane" },
+];
+
+/* ── Worker safety monitoring ─────────────────────────────────── */
+export interface SafetySignal {
+  id: string;
+  label: string;
+  zoneId: string;
+  value: number;
+  target: number;
+  unit: string;
+  trend: "up" | "down" | "flat";
+  state: ComplianceState;
+}
+
+export const SAFETY_SIGNALS: SafetySignal[] = [
+  { id: "S1", label: "PPE adherence — cutting", zoneId: "cutting", value: 92, target: 98, unit: "%", trend: "down", state: "action" },
+  { id: "S2", label: "PPE adherence — washing", zoneId: "washing", value: 99, target: 98, unit: "%", trend: "up", state: "compliant" },
+  { id: "S3", label: "Aisle clearance — sewing", zoneId: "sewing", value: 0.8, target: 1.2, unit: "m", trend: "down", state: "critical" },
+  { id: "S4", label: "Heat stress index — boiler", zoneId: "boiler", value: 31, target: 30, unit: "°C WBGT", trend: "up", state: "minor" },
+  { id: "S5", label: "Noise exposure — washing", zoneId: "washing", value: 84, target: 85, unit: "dBA", trend: "flat", state: "compliant" },
+  { id: "S6", label: "Near-miss reports (7d)", zoneId: "finishing", value: 4, target: 0, unit: "cases", trend: "down", state: "minor" },
+  { id: "S7", label: "Fatigue flags — night shift", zoneId: "packing", value: 6, target: 0, unit: "workers", trend: "up", state: "action" },
+  { id: "S8", label: "First-aid response time", zoneId: "utility", value: 2.4, target: 3, unit: "min", trend: "flat", state: "compliant" },
+];
+
+/* ── Intrusion & perimeter alerts ─────────────────────────────── */
+export interface IntrusionAlert {
+  id: string;
+  label: string;
+  sector: string;
+  zoneId: string;
+  time: string;
+  severity: Severity;
+  status: "open" | "verified" | "false-positive" | "resolved";
+  method: "thermal" | "fence-sensor" | "ANPR" | "video-analytics" | "badge";
+}
+
+export const INTRUSIONS: IntrusionAlert[] = [
+  { id: "PRM-118", label: "Perimeter climb attempt", sector: "East fence — sector E4", zoneId: "firepump", time: "07:41", severity: "low", status: "false-positive", method: "thermal" },
+  { id: "PRM-119", label: "Tailgating at Gate A", sector: "Gate A turnstile", zoneId: "gate", time: "08:32", severity: "high", status: "open", method: "video-analytics" },
+  { id: "PRM-120", label: "Unauthorised bonded entry", sector: "Bonded aisle B", zoneId: "bonded", time: "09:48", severity: "high", status: "verified", method: "badge" },
+  { id: "PRM-121", label: "Unregistered plate at inbound lane", sector: "Gate A vehicle lane", zoneId: "gate", time: "11:41", severity: "medium", status: "open", method: "ANPR" },
+  { id: "PRM-122", label: "Fence vibration burst", sector: "North fence — sector N2", zoneId: "visitor", time: "11:52", severity: "low", status: "open", method: "fence-sensor" },
+  { id: "PRM-123", label: "Loitering after curfew", sector: "Truck yard west", zoneId: "parking", time: "02:14", severity: "medium", status: "resolved", method: "video-analytics" },
+];

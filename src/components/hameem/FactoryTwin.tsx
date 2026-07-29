@@ -165,11 +165,14 @@ export function FactoryTwin({ compact = false }: { compact?: boolean }) {
         />
 
         {ordered.map((z) => {
-          const f = zoneFaces(z);
           const active = selectedZoneId === z.id || hover === z.id;
           const heat = complianceColor[z.compliance];
           const topFill = heatmap ? `color-mix(in oklab, ${heat} ${active ? 42 : 24}%, oklch(0.26 0.008 260))` : active ? "oklch(0.33 0.012 250)" : "url(#hm-top)";
+          const top = footprint(z).map((p) => iso(p[0], p[1], z.z));
+          const sides = sideFaces(z);
           const [lx, ly] = iso(z.x + z.w / 2, z.y + z.h / 2, z.z);
+          const ribs = z.shape === "hall" ? roofRibs(z) : [];
+          const isPad = z.shape === "pad";
           return (
             <g
               key={z.id}
@@ -179,20 +182,87 @@ export function FactoryTwin({ compact = false }: { compact?: boolean }) {
               onClick={() => selectZone(z.id)}
               style={{ transition: "opacity .2s" }}
             >
-              <polygon points={isoPath(f.left)} fill="oklch(0.155 0.006 260)" stroke="oklch(0.12 0.005 260)" />
-              <polygon points={isoPath(f.right)} fill="oklch(0.205 0.007 260)" stroke="oklch(0.13 0.005 260)" />
+              {!isPad &&
+                sides.map((s) => (
+                  <g key={s.key}>
+                    <polygon
+                      points={isoPath(s.quad)}
+                      fill={s.along ? "oklch(0.205 0.007 260)" : "oklch(0.155 0.006 260)"}
+                      stroke="oklch(0.125 0.005 260)"
+                      strokeWidth={0.8}
+                    />
+                    {/* storey banding on multi-level structures */}
+                    {Array.from({ length: Math.max(z.floors - 1, 0) }, (_, fi) => {
+                      const t = (z.z * (fi + 1)) / z.floors;
+                      const [ax, ay] = iso(s.a[0], s.a[1], t);
+                      const [bx, by] = iso(s.b[0], s.b[1], t);
+                      return (
+                        <line
+                          key={fi}
+                          x1={ax}
+                          y1={ay}
+                          x2={bx}
+                          y2={by}
+                          stroke={active ? "color-mix(in oklab, var(--signal) 45%, transparent)" : "oklch(0.30 0.01 260)"}
+                          strokeWidth={0.7}
+                          opacity={0.9}
+                        />
+                      );
+                    })}
+                  </g>
+                ))}
+
               <polygon
-                points={isoPath(f.top)}
+                points={isoPath(top)}
                 fill={topFill}
                 stroke={active ? "var(--signal)" : "oklch(0.36 0.01 260)"}
                 strokeWidth={active ? 1.8 : 1}
+                strokeDasharray={isPad ? "4 3" : undefined}
               />
+
+              {/* saw-tooth roof ribs on production halls */}
+              {ribs.map((r, ri) => (
+                <g key={ri}>
+                  <polygon points={isoPath(r.front)} fill="oklch(0.20 0.007 260)" stroke="oklch(0.14 0.005 260)" strokeWidth={0.6} />
+                  <polygon points={isoPath(r.top)} fill="oklch(0.30 0.01 255)" stroke="oklch(0.38 0.01 260)" strokeWidth={0.6} opacity={0.95} />
+                </g>
+              ))}
+
+              {/* rooftop plant on tall blocks */}
+              {z.floors > 1 && z.shape !== "hall" ? (
+                <polygon
+                  points={isoPath([
+                    iso(z.x + 0.6, z.y + 0.6, z.z + 0.5),
+                    iso(z.x + 2.2, z.y + 0.6, z.z + 0.5),
+                    iso(z.x + 2.2, z.y + 1.8, z.z + 0.5),
+                    iso(z.x + 0.6, z.y + 1.8, z.z + 0.5),
+                  ])}
+                  fill="oklch(0.28 0.01 260)"
+                  stroke="oklch(0.38 0.01 260)"
+                  strokeWidth={0.6}
+                />
+              ) : null}
+
+              {/* tank banding on cylindrical vessels */}
+              {z.shape === "cyl"
+                ? [0.35, 0.7].map((frac) => {
+                    const pts = footprint(z).map((p) => iso(p[0], p[1], z.z * frac));
+                    return <polygon key={frac} points={isoPath(pts)} fill="none" stroke="oklch(0.34 0.01 260)" strokeWidth={0.6} opacity={0.7} />;
+                  })
+                : null}
+
               <text x={lx} y={ly} textAnchor="middle" className="pointer-events-none font-mono" fontSize={10} letterSpacing={1.5} fill={active ? "var(--foreground)" : "oklch(0.72 0.01 260)"}>
                 {z.short}
               </text>
+              {z.floors > 1 ? (
+                <text x={lx} y={ly + 11} textAnchor="middle" className="pointer-events-none font-mono" fontSize={7} letterSpacing={1} fill="oklch(0.58 0.01 260)">
+                  {z.floors}F
+                </text>
+              ) : null}
             </g>
           );
         })}
+
 
         {/* camera layer */}
         {showCameras &&

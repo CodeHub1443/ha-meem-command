@@ -15,14 +15,91 @@ import { useHameem } from "@/lib/hameem/store";
 import { Button } from "@/components/ui/button";
 import { SevTag, StateTag } from "./bits";
 
-function zoneFaces(z: Zone) {
-  const top = [iso(z.x, z.y, z.z), iso(z.x + z.w, z.y, z.z), iso(z.x + z.w, z.y + z.h, z.z), iso(z.x, z.y + z.h, z.z)];
-  const right = [iso(z.x + z.w, z.y, z.z), iso(z.x + z.w, z.y + z.h, z.z), iso(z.x + z.w, z.y + z.h, 0), iso(z.x + z.w, z.y, 0)];
-  const left = [iso(z.x, z.y + z.h, z.z), iso(z.x + z.w, z.y + z.h, z.z), iso(z.x + z.w, z.y + z.h, 0), iso(z.x, z.y + z.h, 0)];
-  return { top, right, left };
+type P = readonly [number, number];
+
+/** Built footprint per structure type — factories, warehouses and offices read differently. */
+function footprint(z: Zone): P[] {
+  const { x, y, w, h } = z;
+  switch (z.shape) {
+    case "l": {
+      const cw = w * 0.42;
+      const ch = h * 0.42;
+      return [
+        [x, y],
+        [x + w, y],
+        [x + w, y + h - ch],
+        [x + w - cw, y + h - ch],
+        [x + w - cw, y + h],
+        [x, y + h],
+      ];
+    }
+    case "chamfer": {
+      const c = Math.min(w, h) * 0.34;
+      return [
+        [x + c, y],
+        [x + w, y],
+        [x + w, y + h - c],
+        [x + w - c, y + h],
+        [x, y + h],
+        [x, y + c],
+      ];
+    }
+    case "cyl": {
+      const cx = x + w / 2;
+      const cy = y + h / 2;
+      const n = 12;
+      return Array.from({ length: n }, (_, i) => {
+        const a = (i / n) * Math.PI * 2;
+        return [cx + (w / 2) * Math.cos(a), cy + (h / 2) * Math.sin(a)] as P;
+      });
+    }
+    default:
+      return [
+        [x, y],
+        [x + w, y],
+        [x + w, y + h],
+        [x, y + h],
+      ];
+  }
+}
+
+function sideFaces(z: Zone) {
+  const fp = footprint(z);
+  return fp
+    .map((a, i) => {
+      const b = fp[(i + 1) % fp.length];
+      const along = Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1]);
+      return {
+        key: i,
+        a,
+        b,
+        along,
+        depth: (a[0] + a[1] + b[0] + b[1]) / 4,
+        quad: [iso(a[0], a[1], z.z), iso(b[0], b[1], z.z), iso(b[0], b[1], 0), iso(a[0], a[1], 0)] as P[],
+      };
+    })
+    .sort((p, q) => p.depth - q.depth);
+}
+
+/** Saw-tooth industrial roof ribs for production halls. */
+function roofRibs(z: Zone) {
+  const out: { top: P[]; front: P[] }[] = [];
+  for (let i = 0.35; i < z.w - 1; i += 1.7) {
+    const x0 = z.x + i;
+    const x1 = x0 + 0.85;
+    const y0 = z.y + 0.3;
+    const y1 = z.y + z.h - 0.3;
+    const t = z.z + 0.5;
+    out.push({
+      top: [iso(x0, y0, t), iso(x1, y0, t), iso(x1, y1, t), iso(x0, y1, t)],
+      front: [iso(x0, y1, t), iso(x1, y1, t), iso(x1, y1, z.z), iso(x0, y1, z.z)],
+    });
+  }
+  return out;
 }
 
 const cameraSpot = (i: number, z: Zone) => iso(z.x + ((i * 2.3) % Math.max(z.w - 1, 1)) + 0.5, z.y + ((i * 1.7) % Math.max(z.h - 1, 1)) + 0.5, z.z + 0.6);
+
 
 export function FactoryTwin({ compact = false }: { compact?: boolean }) {
   const {
